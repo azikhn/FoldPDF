@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FoldPDF — Compress and edit PDFs</title>
+  <meta name="description" content="Make PDFs smaller, replace text, draw and highlight in your browser. Files stay on your device.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="./brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="nav">
+  <button class="brand" id="brand" aria-label="FoldPDF home"><img src="./brand.svg" width="39" height="39" alt="">Fold<span>PDF</span></button>
+  <nav aria-label="PDF tools">
+    <button id="compressTab" aria-pressed="true"><i data-icon="compress"></i>Compress PDF</button>
+    <button id="editTab" aria-pressed="false"><i data-icon="edit"></i>Edit PDF</button>
+  </nav>
+  <button id="help" class="link dark"><i data-icon="help"></i>How it works</button>
+</div></header>
+<main>
+  <input type="file" hidden id="picker" accept="application/pdf,.pdf">
+  <section id="start">
+    <h1 id="headline">Compress PDF</h1>
+    <p class="lead" id="subtitle">Reduce file size while keeping your text sharp and selectable.</p>
+    <div class="upload card" id="drop">
+      <div class="dash">
+        <div class="art" aria-hidden="true"><img width="278" height="160" alt="" src="./file.svg"><span class="badge"><i data-icon="compress" id="badgeIcon"></i></span></div>
+        <button class="primary" id="choose"><i data-icon="folder"></i>Choose PDF</button>
+        <div class="dropText">or drag and drop a PDF here</div>
+        <div class="mobileText">Select a PDF from your device</div>
+      </div>
+      <div class="uploadFoot">
+        <button class="link privacy" id="privacy"><i data-icon="shield"></i>Files stay on your device</button>
+        <button id="sample" class="link"><i data-icon="sample"></i>Try a sample PDF</button>
+      </div>
+    </div>
+    <div id="levelHome"></div>
+    <div id="editInfo" hidden>
+      <h2>Editing tools</h2>
+      <div class="featureList"><span><i data-icon="edit"></i>Edit text</span><span><i data-icon="text"></i>Add text</span><span><i data-icon="highlight"></i>Highlight</span><span><i data-icon="pen"></i>Draw</span><span><i data-icon="pages"></i>Manage pages</span></div>
+    </div>
+  </section>
+  <section id="workspace" hidden>
+    <div class="fileBar">
+      <div class="fileIcon"><i data-icon="sample"></i></div>
+      <div class="fileMeta"><h2 id="filename"></h2><div class="meta" id="filedetails"></div></div>
+      <button id="closeFile" class="secondary"><i data-icon="x"></i>Close</button>
+    </div>
+    <div class="workGrid">
+      <div id="viewer" class="card">
+        <div class="controls">
+          <div class="group"><button id="prev" aria-label="Previous page" title="Previous page"><i data-icon="left"></i></button><label><input id="pageNum" type="number" inputmode="numeric" min="1" value="1" aria-label="Page number"> <span id="pageCount"></span></label><button id="next" title="Next page" aria-label="Next page"><i data-icon="right"></i></button></div>
+          <div class="group"><button id="out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button><button id="zoom" title="Fit to width">100%</button><button id="in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button></div>
+        </div>
+        <div id="stage"><div id="sheet"><canvas id="page"></canvas><canvas id="ink"></canvas><div id="targets"></div></div></div>
+      </div>
+      <div id="side" class="card">
+        <div id="compressPanel">
+          <div id="levelSide"></div>
+          <p class="hint" id="presetInfo"></p>
+          <button class="primary wide" id="run"><i data-icon="compress"></i>Compress PDF</button>
+        </div>
+        <div id="resultPanel" hidden>
+          <div class="resultHead"><i data-icon="check"></i><h2 id="resultTitle">PDF compressed</h2></div>
+          <div class="metric" id="resultSize"></div><p class="hint" id="savings"></p>
+          <button class="primary wide" id="saveSmall"><i data-icon="save"></i><span id="saveLabel">Download PDF</span></button>
+          <button class="secondary wide" id="again">Change compression</button>
+          <button class="link wide" id="editResult">Edit this PDF</button>
+        </div>
+        <div id="editPanel" hidden>
+          <div class="editorHead"><h2>Editing tools</h2><div class="group"><button id="undo" aria-label="Undo" title="Undo"><i data-icon="undo"></i></button><button id="redo" aria-label="Redo" title="Redo"><i data-icon="redo"></i></button></div></div>
+          <div class="tools">
+            <button data-tool="replace"><i data-icon="edit"></i>Edit text</button>
+            <button data-tool="text"><i data-icon="text"></i>Add text</button>
+            <button data-tool="highlight"><i data-icon="highlight"></i>Highlight</button>
+            <button data-tool="draw"><i data-icon="pen"></i>Draw</button>
+          </div>
+          <div class="swatches" id="colors"></div>
+          <p class="hint" id="toolHint"></p>
+          <div class="pageActions">
+            <button id="rotate"><i data-icon="rotate"></i>Rotate page</button>
+            <button id="remove"><i data-icon="trash"></i>Delete page</button>
+          </div>
+          <button id="saveEdit" class="primary wide"><i data-icon="save"></i>Download PDF</button>
+          <button id="toCompress" class="link wide">Compress after editing</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<fieldset id="levels">
+  <legend>Compression level</legend>
+  <div class="options">
+    <label><input type="radio" name="quality" value="light"><span class="layer" data-gap="8"></span><span><strong>Light</strong><small>Best quality</small></span><span class="radio"></span></label>
+    <label><input type="radio" name="quality" value="balanced" checked><span class="layer" data-gap="5.5"></span><span><strong>Balanced</strong><small>Everyday use</small></span><span class="radio"></span></label>
+    <label><input type="radio" name="quality" value="strong"><span class="layer" data-gap="3"></span><span><strong>Strong</strong><small>Smallest file</small></span><span class="radio"></span></label>
+  </div>
+</fieldset>
+<dialog id="info" aria-labelledby="infoTitle">
+  <div class="dialogHead"><h2 id="infoTitle">How it works</h2><button class="iconButton" data-dismiss aria-label="Close"><i data-icon="x"></i></button></div>
+  <div id="howCopy">
+    <h3>Make a PDF smaller</h3>
+    <p>Choose your PDF, pick a level, then tap Compress PDF. See the result before downloading. Photos and scans usually shrink the most. Already optimized files may stay the same size.</p>
+    <h3>Edit a PDF</h3>
+    <p>Select Edit text and tap an outlined text block, or use Add text to place a new line. Standard fonts are used for changes. Check the fit before downloading. Scans support new text and marks, without OCR.</p>
+    <p>Use Highlight or Draw to mark the page. On a phone, scroll from the gray margins in drawing mode. Tap the zoom percentage to fit the page.</p>
+  </div>
+  <div id="privacyCopy">
+    <h3>Private by design</h3><p>PDFs are processed in your browser. FoldPDF never uploads your document. Closing the file clears this session. Save a copy first.</p>
+    <p>Use an unsigned, unlocked PDF. Review your new copy before sharing it. Editing is not secure redaction.</p>
+    <a href="./third-party.txt" target="_blank" rel="noopener">Third-party licenses</a>
+  </div>
+</dialog>
+<dialog id="textDlg" aria-labelledby="textTitle">
+  <form id="textForm">
+    <div class="dialogHead"><h2 id="textTitle">Edit text</h2><button class="iconButton" type="button" data-dismiss aria-label="Close"><i data-icon="x"></i></button></div>
+    <label>Text<input id="content" type="text" maxlength="2000" autocomplete="off" placeholder="Enter text" autofocus></label>
+    <div class="formRow"><label>Size<input id="size" type="number" min="0.01" max="1000" step="any" required></label>
+    <label>Text color<input id="color" type="color" value="#18243c"></label>
+    <label>Style<select id="style"><option value="Helvetica">Sans</option><option value="Helvetica-Bold">Bold</option><option value="Times-Roman">Serif</option><option value="Courier">Mono</option></select></label></div>
+    <p class="hint" id="textHelp"></p><p id="editError" role="alert"></p>
+    <div class="dialogButtons"><button class="secondary" type="button" data-dismiss>Cancel</button><button class="primary" type="submit" id="applyText">Apply text</button></div>
+  </form>
+</dialog>
+<dialog id="confirmDlg" aria-labelledby="question">
+  <h2 id="question"></h2><p id="questionInfo"></p>
+  <div class="dialogButtons"><button id="stay" class="secondary">Cancel</button><button id="confirm" class="primary">Continue</button></div>
+</dialog>
+<dialog id="busy" aria-labelledby="progressLabel">
+  <div class="dialogHead"><h2 id="progressLabel">Opening PDF…</h2></div><progress id="progress" max="1"></progress>
+  <button id="cancel" class="secondary wide">Cancel</button>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script type="module" src="./app.js"></script>
+</body></html>
